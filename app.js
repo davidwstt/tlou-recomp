@@ -1,4 +1,5 @@
 import { T } from './i18n.js';
+import { UPDATES } from './updates.js';
 import { list, rootOf, merge, missing, sizeAt, textAt, write } from './lib/files.js';
 import { INPUTS } from './lib/image.js';
 import { openPkg } from './lib/pkg.js';
@@ -28,6 +29,7 @@ function paint(id) {
 function language() {
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   for (const e of document.querySelectorAll('[data-i18n]')) e.innerHTML = t(e.dataset.i18n);
+  $('upd-list').innerHTML = UPDATES.map((u) => `<h3>v${u.v} <small>${u.d}</small></h3><ul>${(lang === 'pt' ? u.pt : u.en).map((x) => `<li>${x}</li>`).join('')}</ul>`).join('');
   for (const b of document.querySelectorAll('.lang button')) { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); }
   Object.keys(shown).forEach(paint);
 }
@@ -131,10 +133,10 @@ async function image() {
 }
 
 const INI = 'resolution=540\nfps_cap=30\nframe_gen=0\nlight_mode=1\n';
-// the player's settings stay as they are; the first time the generator goes in, it is turned on (3: 20 to 40)
+// the player's settings stay as they are; the first time the generator goes in, it is turned on (4: the game free, the screen filled up to an even 30)
 async function settings() {
   const path = cfg.sd_folder + '/tlou_nx.ini', had = await textAt(s.sd, path), old = had ?? INI;
-  const text = s.lsfg ? (/^frame_gen=/m.test(old) ? old.replace(/^frame_gen=0\s*$/m, 'frame_gen=3') : old + '\nframe_gen=3\n') : old;
+  const text = s.lsfg ? (/^frame_gen=/m.test(old) ? old.replace(/^frame_gen=0\s*$/m, 'frame_gen=4') : old + '\nframe_gen=4\n') : old;
   if (text !== had) await write(s.sd, path, new Blob([text]));
 }
 
@@ -212,5 +214,6 @@ if (!window.showDirectoryPicker) {
   for (const id of ['game', 'update', 'sd']) $(id).disabled = true;
 }
 const m = await release();
-if (m) { s.nro = m; $('already').hidden = true; $('version').removeAttribute('data-i18n'); $('version').textContent = 'v' + m.version; }
+$('already').hidden = !!m;
+if (m) { s.nro = m; $('version').removeAttribute('data-i18n'); $('version').textContent = 'v' + m.version; }
 ready();

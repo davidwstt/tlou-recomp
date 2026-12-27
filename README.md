@@ -8,7 +8,7 @@
 
 *A static recompilation of the PS4 version, built from **your own** copy of the game.*
 
-[![Status](https://img.shields.io/badge/status-in%20development-f0a500?style=for-the-badge)](#-status)
+[![Status](https://img.shields.io/badge/status-test%20version-f0a500?style=for-the-badge)](#-status)
 [![Platform](https://img.shields.io/badge/Nintendo%20Switch-homebrew-e60012?style=for-the-badge&logo=nintendoswitch&logoColor=white)](#-install)
 [![License](https://img.shields.io/badge/license-GPL--3.0-2b6cb0?style=for-the-badge)](LICENSE)
 
@@ -29,17 +29,15 @@
 
 ## 🚧 Status
 
-**The program is not released yet.** The port reaches gameplay, but it still has bugs and runs slowly. The installer page is ready and waiting for it. The release will be announced on **[YouTube](https://www.youtube.com/@Davidwstt)**.
+**Public test version.** It reaches gameplay on the Switch at about 16 to 20 FPS before frame generation, and it still has bugs. What changed in each version is on the [installer page](https://davidwstt.github.io/tlou-recomp/#updates); news on **[YouTube](https://www.youtube.com/@Davidwstt)**.
 
 ## 🎮 Install
-
-*For when the program is released.*
 
 **What you need:** a Switch with Atmosphère and Sphaira, an SD card in **exFAT** with about 60 GB free, and the game and update 1.09 as `.pkg` files.
 
 1. Open the **[installer](https://davidwstt.github.io/tlou-recomp/)** in Chrome or Edge on a PC.
 2. **Choose your game:** select the game and the update `.pkg` together. The page opens them by itself. (Already extracted to a folder? Use *Advanced*.)
-3. *(Optional)* **Smoother picture:** pick `Lossless.dll` from your own copy of [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/) (Steam, `lsfg-vk` beta): 20 real frames become 40 on screen.
+3. *(Optional)* **Smoother picture:** pick `Lossless.dll` from your own copy of [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/) (Steam, `lsfg-vk` beta): the game makes the frames it can, and only the missing ones are generated, up to 30.
 4. **Choose the SD card** and click **Prepare the card**. The files go straight to the card, with no zip. If it stops halfway, start again: what is already copied is kept.
 5. In Sphaira, install a forwarder of `switch/tlou/tlou_switch.nro`: **39‑bit** address space, 4 cores. Always start the game from it.
 
@@ -70,7 +68,7 @@ On the installer page click **📋 Copy log to report** and paste it into an [Is
 - [x] Boots and reaches gameplay
 - [x] Web installer
 - [ ] Playable speed
-- [ ] First release
+- [x] First public test version
 
 ## 🤝 Credits
 
@@ -97,17 +95,15 @@ Licensed under **GPL‑3.0** — see [LICENSE](LICENSE).
 
 ### 🚧 Situação
 
-**O programa ainda não foi lançado.** O port já chega na gameplay, mas ainda tem erros e roda devagar. A página do instalador já está pronta, esperando por ele. O aviso do lançamento sai no **[YouTube](https://www.youtube.com/@Davidwstt)**.
+**Versão pública de teste.** Já chega na gameplay no Switch, a uns 16 a 20 FPS antes do gerador de quadros, e ainda tem erros. O que mudou em cada versão está na [página do instalador](https://davidwstt.github.io/tlou-recomp/#updates); as novidades saem no **[YouTube](https://www.youtube.com/@Davidwstt)**.
 
 ### 🎮 Instalar
-
-*Para quando o programa for lançado.*
 
 **O que precisa:** um Switch com Atmosphère e Sphaira, um cartão SD em **exFAT** com uns 60 GB livres e o jogo e a atualização 1.09 em `.pkg`.
 
 1. Abra o **[instalador](https://davidwstt.github.io/tlou-recomp/)** no Chrome ou no Edge, num PC.
 2. **Escolha o jogo:** selecione juntos o `.pkg` do jogo e o da atualização. A página abre os dois sozinha. (Já extraiu para uma pasta? Use o *Avançado*.)
-3. *(Opcional)* **Imagem mais lisa:** escolha o `Lossless.dll` da sua própria cópia do [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/) (Steam, beta `lsfg-vk`): 20 quadros reais viram 40 na tela.
+3. *(Opcional)* **Imagem mais lisa:** escolha o `Lossless.dll` da sua própria cópia do [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/) (Steam, beta `lsfg-vk`): o jogo faz os quadros que consegue, e só os que faltam são gerados, até 30.
 4. **Escolha o cartão SD** e clique em **Preparar o cartão**. Os arquivos vão direto para o cartão, sem zip. Se parar no meio, comece de novo: o que já foi copiado é aproveitado.
 5. No Sphaira, instale um forwarder de `switch/tlou/tlou_switch.nro`: endereço de **39‑bit** e 4 núcleos. Abra o jogo sempre por ele.
 
@@ -122,7 +118,7 @@ Na página do instalador, clique em **📋 Copiar log para relatar** e cole numa
 - [x] Abre e chega na gameplay
 - [x] Instalador web
 - [ ] Velocidade jogável
-- [ ] Primeiro lançamento
+- [x] Primeira versão pública de teste
 
 ### 🤝 Créditos e aviso legal
 
