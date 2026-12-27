@@ -1,12 +1,13 @@
 import { T } from './i18n.js';
-import { list, rootOf, merge, missing, sizeAt, write } from './lib/files.js';
+import { list, rootOf, merge, missing, sizeAt, textAt, write } from './lib/files.js';
 import { INPUTS } from './lib/image.js';
 import { openPkg } from './lib/pkg.js';
+import { prepareLsfg } from './lib/lsfg.js';
 import { sealKey, openFile } from './lib/seal.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = await (await fetch('./game.json')).json();
-const s = { base: null, update: null, files: null, bytes: 0, nro: null, sd: null, busy: null };
+const s = { base: null, update: null, files: null, bytes: 0, nro: null, sd: null, busy: null, lsfg: null, making: false };
 let lang = (localStorage.getItem('lang') || navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en';
 const shown = {};
 
@@ -30,7 +31,7 @@ function language() {
   for (const b of document.querySelectorAll('.lang button')) { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); }
   Object.keys(shown).forEach(paint);
 }
-const ready = () => { $('go').disabled = !(s.files && s.nro && s.sd) || !!s.busy; };
+const ready = () => { $('go').disabled = !(s.files && s.nro && s.sd) || !!s.busy || s.making; };
 
 async function check() {
   s.files = null;
@@ -75,6 +76,24 @@ async function takePkgs(list) {
   await check();
 }
 
+// frame generation: the shader cache made here from the player's own Lossless.dll, which goes nowhere
+async function takeDll(file) {
+  s.lsfg = null;
+  s.making = true;
+  ready();
+  state('lsfgState', '', 'lsfgMaking');
+  try {
+    s.lsfg = (await prepareLsfg(file, () => {})).filter((f) => f.path.includes('/Performance/'));
+    state('lsfgState', 'ok', 'lsfgOk', s.lsfg.length);
+  } catch (e) {
+    state('lsfgState', 'bad', { notDll: 'lsfgNot', missing: 'lsfgMissing' }[e.message] || 'lsfgErr', e.message);
+  } finally {
+    s.making = false;
+    $('lsfg-remove').hidden = !s.lsfg;
+    ready();
+  }
+}
+
 // a release with the program in it (release/manifest.json, written by tools/release.mjs); without one there is nothing to prepare yet
 async function release() {
   try {
@@ -112,6 +131,12 @@ async function image() {
 }
 
 const INI = 'resolution=540\nfps_cap=30\nframe_gen=0\nlight_mode=1\n';
+// the player's settings stay as they are; the first time the generator goes in, it is turned on (3: 20 to 40)
+async function settings() {
+  const path = cfg.sd_folder + '/tlou_nx.ini', had = await textAt(s.sd, path), old = had ?? INI;
+  const text = s.lsfg ? (/^frame_gen=/m.test(old) ? old.replace(/^frame_gen=0\s*$/m, 'frame_gen=3') : old + '\nframe_gen=3\n') : old;
+  if (text !== had) await write(s.sd, path, new Blob([text]));
+}
 
 async function run() {
   const stop = (s.busy = new AbortController());
@@ -130,6 +155,7 @@ async function run() {
     try { port = await download(s.nro, img.image); } catch (e) { return state('goState', 'bad', 'getErr', e.message || e.name); }
     const jobs = [...port, ['boot-linked.bin', new Blob([img.image]), true]];
     for (const [p, h] of s.files) jobs.push(['game/' + p, await h.getFile(), false]);
+    for (const f of s.lsfg || []) jobs.push(['/config/lsfg/Cache/Deko3D/' + f.path.slice('lsfg/Cache/'.length), new Blob([f.data]), true]);
     const total = jobs.reduce((n, j) => n + j[1].size, 0), t0 = performance.now();
     let done = 0, copied = 0, last = 0;
     const show = (n) => {
@@ -144,12 +170,12 @@ async function run() {
     for (const [path, blob, always] of jobs) {
       if (stop.signal.aborted) throw new DOMException('', 'AbortError');
       now = path;
-      const to = cfg.sd_folder + '/' + path;
+      const to = path[0] === '/' ? path.slice(1) : cfg.sd_folder + '/' + path;
       if (!always && (await sizeAt(s.sd, to)) === blob.size) { show(blob.size); continue; }
       await write(s.sd, to, blob, (n) => { copied += n; show(n); }, stop.signal);
     }
     now = 'tlou_nx.ini';
-    if ((await sizeAt(s.sd, cfg.sd_folder + '/tlou_nx.ini')) < 0) await write(s.sd, cfg.sd_folder + '/tlou_nx.ini', new Blob([INI]));
+    await settings();
     $('bar').value = 1;
     state('goState', 'ok', 'done');
   } catch (e) {
@@ -171,6 +197,8 @@ $('copy-log').onclick = async () => {
   setTimeout(() => { $('copy-log').textContent = t('help_copy'); }, 2000);
 };
 $('pkg').onchange = async (e) => { const l = [...e.target.files]; e.target.value = ''; if (l.length && !s.busy) { await takePkgs(l); ready(); } };
+$('dll').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f && !s.busy && !s.making) takeDll(f); };
+$('lsfg-remove').onclick = () => { if (s.busy) return; s.lsfg = null; $('lsfg-remove').hidden = true; state('lsfgState', '', 'lsfgNo'); };
 $('game').onclick = () => pickGame('base');
 $('update').onclick = () => pickGame('update');
 $('sd').onclick = () => pick('sd', 'readwrite', async (dir) => { s.sd = dir; state('sdState', 'ok', 'sdOk', dir.name); });
