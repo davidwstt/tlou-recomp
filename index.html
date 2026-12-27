@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Last of Us Remastered para Nintendo Switch: instalador</title>
+  <meta name="description" content="Prepara o cartão SD do Switch com a sua própria cópia de The Last of Us Remastered (PS4), direto no navegador.">
+  <link rel="icon" href="./icon.jpg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="./icon.jpg" alt="" width="112" height="112">
+    <div>
+      <h1>The Last of Us Remastered <span data-t="on"></span></h1>
+      <p data-t="lead"></p>
+    </div>
+    <button id="lang" type="button" lang="en">English</button>
+  </header>
+
+  <p id="browser" class="warn" hidden data-t="browser"></p>
+
+  <section>
+    <h2 data-t="before"></h2>
+    <ul>
+      <li data-t="b1"></li>
+      <li data-t="b2"></li>
+      <li data-t="b3"></li>
+      <li data-t="b4"></li>
+    </ul>
+  </section>
+
+  <ol class="steps">
+    <li>
+      <h2 data-t="s1"></h2>
+      <p data-t="s1p"></p>
+      <button type="button" id="game" data-t="pick"></button>
+      <button type="button" id="update" class="plain" data-t="pickUpdate"></button>
+      <p class="state" id="gameState" role="status"></p>
+    </li>
+    <li id="nroStep" hidden>
+      <h2 data-t="s2"></h2>
+      <p data-t="s2p"></p>
+      <label class="file"><input type="file" id="nro" accept=".nro"><span data-t="pickNro"></span></label>
+      <p class="state" id="nroState" role="status"></p>
+    </li>
+    <li>
+      <h2 data-t="s3"></h2>
+      <p data-t="s3p"></p>
+      <button type="button" id="sd" data-t="pickSd"></button>
+      <p class="state" id="sdState" role="status"></p>
+    </li>
+    <li>
+      <h2 data-t="s4"></h2>
+      <p data-t="s4p"></p>
+      <button type="button" id="go" class="main" disabled data-t="go"></button>
+      <button type="button" id="stop" class="plain" hidden data-t="stop"></button>
+      <progress id="bar" max="1" value="0" hidden></progress>
+      <p class="state" id="goState" role="status"></p>
+    </li>
+  </ol>
+
+  <section>
+    <h2 data-t="after"></h2>
+    <ol>
+      <li data-t="a1"></li>
+      <li data-t="a2"></li>
+      <li data-t="a3"></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p><a href="https://www.youtube.com/@Davidwstt">YouTube: @Davidwstt</a></p>
+    <p data-t="legal"></p>
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

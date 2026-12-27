@@ -1,0 +1,163 @@
+import { T } from './i18n.js';
+import { list, rootOf, merge, missing, sizeAt, write } from './lib/files.js';
+import { INPUTS } from './lib/image.js';
+
+const $ = (id) => document.getElementById(id);
+const cfg = await (await fetch('./game.json')).json();
+const s = { base: null, update: null, files: null, bytes: 0, nro: null, sd: null, busy: null };
+let lang = (localStorage.getItem('lang') || navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en';
+const shown = {};
+
+const t = (k, ...a) => T[lang][k].replace(/\{(\d)\}/g, (_, i) => a[i]);
+const gb = (n) => (n < 1e9 ? (n / 1e6).toFixed(0) + ' MB' : (n / 1e9).toLocaleString(lang, { maximumFractionDigits: 1 }) + ' GB');
+function state(id, kind, key, ...a) { shown[id] = [kind, key, a]; paint(id); }
+function paint(id) {
+  const [kind, key, a] = shown[id];
+  $(id).className = 'state ' + kind;
+  $(id).textContent = t(key, ...a.map((x) => (typeof x === 'function' ? x() : x)));
+}
+function language() {
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
+  $('lang').textContent = T[lang].other;
+  $('lang').lang = lang === 'pt' ? 'en' : 'pt-BR';
+  Object.keys(shown).forEach(paint);
+}
+const ready = () => { $('go').disabled = !(s.files && s.nro && s.sd) || !!s.busy; };
+
+async function check() {
+  s.files = null;
+  const files = merge(s.base, s.update);
+  if (!files.size) return state('gameState', 'bad', 'noGame');
+  const lacks = missing(files, cfg.needs);
+  if (lacks.length) return state('gameState', 'bad', 'lacks', lacks.join(', '));
+  if ((await files.get('eboot.bin').getFile()).size !== cfg.eboot_size) return state('gameState', 'bad', 'wrong');
+  s.bytes = 0;
+  for (const h of files.values()) s.bytes += (await h.getFile()).size;
+  s.files = files;
+  state('gameState', 'ok', 'found', files.size, () => gb(s.bytes));
+}
+
+async function pick(id, mode, then) {
+  let dir;
+  try { dir = await showDirectoryPicker({ id, mode }); } catch (e) { if (e.name === 'AbortError') return; throw e; }
+  await then(dir);
+  ready();
+}
+const pickGame = (which) => pick(which, 'read', async (dir) => {
+  state('gameState', '', 'reading');
+  s[which] = await list(dir);
+  if (rootOf(s[which]) === null) { s[which] = null; s.files = null; return state('gameState', 'bad', 'noGame'); }
+  await check();
+});
+
+async function takeNro(blob, name) {
+  const magic = new TextDecoder('latin1').decode(await blob.slice(16, 20).arrayBuffer());
+  s.nro = magic === 'NRO0' ? blob : null;
+  if (s.nro) state('nroState', 'ok', 'nroOk', name, () => gb(blob.size)); else state('nroState', 'bad', 'nroBad');
+  ready();
+}
+
+// a release with the program in it (release/manifest.json: {"size": n, "sha256": "...", "parts": ["..."]}); without one the player's own
+async function release() {
+  try {
+    const r = await fetch('./release/manifest.json');
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+async function download(m) {
+  const parts = [];
+  for (const p of m.parts) {
+    const r = await fetch('./release/' + p);
+    if (!r.ok) throw new Error(p + ': ' + r.status);
+    parts.push(await r.blob());
+  }
+  const blob = new Blob(parts);
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+  if (blob.size !== m.size || [...h].map((b) => b.toString(16).padStart(2, '0')).join('') !== m.sha256) throw new Error(cfg.nro + ': sha256');
+  return blob;
+}
+
+async function image() {
+  const files = {};
+  for (const n of INPUTS) files[n] = new Uint8Array(await (await s.files.get(n).getFile()).arrayBuffer());
+  const w = new Worker('./worker.js', { type: 'module' });
+  try {
+    return await new Promise((ok, no) => {
+      w.onmessage = ({ data }) => (data.error ? no(new Error(data.error)) : ok(data));
+      w.onerror = (e) => no(new Error(e.message || 'worker'));
+      w.postMessage({ files });
+    });
+  } finally { w.terminate(); }
+}
+
+const INI = 'resolution=540\nfps_cap=30\nframe_gen=0\nlight_mode=1\n';
+
+async function run() {
+  const stop = (s.busy = new AbortController());
+  let lock = null, now = '';
+  ready();
+  $('stop').hidden = false;
+  $('bar').hidden = false;
+  $('bar').removeAttribute('value');
+  try {
+    lock = await navigator.wakeLock?.request('screen').catch(() => null);
+    state('goState', '', 'image');
+    let img;
+    try { img = await image(); } catch (e) { return state('goState', 'bad', 'imageErr', e.message); }
+    if (img.sha !== cfg.image_sha256) return state('goState', 'bad', 'imageBad');
+    const nro = s.nro.parts ? await download(s.nro) : s.nro;
+    const jobs = [[cfg.nro, nro, true], ['boot-linked.bin', new Blob([img.image]), true]];
+    for (const [p, h] of s.files) jobs.push(['game/' + p, await h.getFile(), false]);
+    const total = jobs.reduce((n, j) => n + j[1].size, 0), t0 = performance.now();
+    let done = 0, copied = 0, last = 0;
+    const show = (n) => {
+      done += n;
+      const at = performance.now();
+      if (at - last < 500) return;
+      last = at;
+      $('bar').value = done / total;
+      const min = copied > 2e8 ? Math.max(1, Math.round(((total - done) * (at - t0)) / copied / 60000)) : 0;
+      state('goState', '', 'copying', () => gb(done), () => gb(total), () => (min ? t('left', min) : ''));
+    };
+    for (const [path, blob, always] of jobs) {
+      if (stop.signal.aborted) throw new DOMException('', 'AbortError');
+      now = path;
+      const to = cfg.sd_folder + '/' + path;
+      if (!always && (await sizeAt(s.sd, to)) === blob.size) { show(blob.size); continue; }
+      await write(s.sd, to, blob, (n) => { copied += n; show(n); }, stop.signal);
+    }
+    now = 'tlou_nx.ini';
+    if ((await sizeAt(s.sd, cfg.sd_folder + '/tlou_nx.ini')) < 0) await write(s.sd, cfg.sd_folder + '/tlou_nx.ini', new Blob([INI]));
+    $('bar').value = 1;
+    state('goState', 'ok', 'done');
+  } catch (e) {
+    if (e.name === 'AbortError') state('goState', '', 'stopped');
+    else if (e.name === 'QuotaExceededError') state('goState', 'bad', 'full');
+    else state('goState', 'bad', 'fail', now, e.message || e.name);
+  } finally {
+    lock?.release();
+    s.busy = null;
+    $('stop').hidden = true;
+    ready();
+  }
+}
+
+$('lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; localStorage.setItem('lang', lang); language(); };
+$('game').onclick = () => pickGame('base');
+$('update').onclick = () => pickGame('update');
+$('sd').onclick = () => pick('sd', 'readwrite', async (dir) => { s.sd = dir; state('sdState', 'ok', 'sdOk', dir.name); });
+$('nro').onchange = (e) => e.target.files[0] && takeNro(e.target.files[0], e.target.files[0].name);
+$('go').onclick = run;
+$('stop').onclick = () => s.busy?.abort();
+addEventListener('beforeunload', (e) => { if (s.busy) e.preventDefault(); });
+
+language();
+if (!window.showDirectoryPicker) {
+  $('browser').hidden = false;
+  for (const id of ['game', 'update', 'sd']) $(id).disabled = true;
+}
+const m = await release();
+if (m) s.nro = m; else $('nroStep').hidden = false;
+ready();

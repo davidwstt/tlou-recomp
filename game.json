@@ -1,0 +1,9 @@
+{
+  "title_id": "CUSA00557",
+  "version": "01.09",
+  "eboot_size": 24217715,
+  "image_sha256": "aed10876282689501093fa573ac9aef842e41368fe09cd315230c7dd4c5f074a",
+  "sd_folder": "switch/tlou",
+  "nro": "tlou_switch.nro",
+  "needs": ["eboot.bin", "data.psarc", "patch.psarc", "sce_module/libc.prx", "sce_module/libSceFios2.prx", "build/ps4/main/core.psarc"]
+}

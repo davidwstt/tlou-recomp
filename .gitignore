@@ -1,0 +1,8 @@
+# nada do jogo entra aqui
+*.psarc
+*.pkg
+*.prx
+eboot.bin
+boot-linked.bin
+*.dll
+node_modules/
