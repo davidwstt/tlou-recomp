@@ -11,9 +11,9 @@ Tudo roda no seu computador. Nenhum arquivo é enviado e nenhum arquivo do jogo 
 ## Você precisa de
 - cartão SD em exFAT com cerca de 60 GB livres;
 - Switch com Atmosphère e Sphaira;
-- o programa `tlou_switch.nro`.
+- o programa `tlou_switch.nro`, que **ainda não foi lançado**.
 
-É uma versão de testes: tem erros e ainda roda devagar.
+O port está em desenvolvimento: tem erros e ainda roda devagar.
 
 ## Testar no computador
 ```
@@ -24,7 +24,7 @@ node test/image_node.mjs PASTA_DO_JOGO
 ## Créditos
 - Port: [@Davidwstt](https://www.youtube.com/@Davidwstt).
 - O port usa código do [shadPS4](https://github.com/shadps4-emu/shadPS4), do [deko3d](https://github.com/devkitPro/deko3d) e de outros
-  projetos livres; a lista completa fica no repositório do port.
+  projetos livres; a lista completa sairá junto com o programa.
 - [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0), em `vendor/pyodide`, sem mudanças.
 
 Licença: GPL-2.0-or-later. Projeto de fã, sem relação com a Sony ou a Naughty Dog.
