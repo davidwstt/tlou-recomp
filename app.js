@@ -2,6 +2,7 @@ import { T } from './i18n.js';
 import { list, rootOf, merge, missing, sizeAt, write } from './lib/files.js';
 import { INPUTS } from './lib/image.js';
 import { openPkg } from './lib/pkg.js';
+import { sealKey, openFile } from './lib/seal.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = await (await fetch('./game.json')).json();
@@ -74,25 +75,27 @@ async function takePkgs(list) {
   await check();
 }
 
-// a release with the program in it (release/manifest.json: {"size": n, "sha256": "...", "parts": ["..."]}); without one there is nothing to prepare yet
+// a release with the program in it (release/manifest.json, written by tools/release.mjs); without one there is nothing to prepare yet
 async function release() {
   try {
-    const r = await fetch('./release/manifest.json');
+    const r = await fetch('./release/manifest.json', { cache: 'no-cache' });
     if (!r.ok) return null;
     return await r.json();
   } catch { return null; }
 }
-async function download(m) {
-  const parts = [];
-  for (const p of m.parts) {
-    const r = await fetch('./release/' + p);
-    if (!r.ok) throw new Error(p + ': ' + r.status);
-    parts.push(await r.blob());
+async function download(m, img) {
+  const key = await sealKey(img), out = [];
+  for (const f of m.files) {
+    state('goState', '', 'getting', f.path);
+    const parts = [];
+    for (const p of f.parts) {
+      const r = await fetch('./release/' + p + '?v=' + encodeURIComponent(m.version));
+      if (!r.ok) throw new Error(p + ': ' + r.status);
+      parts.push(await r.blob());
+    }
+    out.push([f.path, await openFile(key, f, await new Blob(parts).arrayBuffer()), true]);
   }
-  const blob = new Blob(parts);
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
-  if (blob.size !== m.size || [...h].map((b) => b.toString(16).padStart(2, '0')).join('') !== m.sha256) throw new Error(cfg.nro + ': sha256');
-  return blob;
+  return out;
 }
 
 async function image() {
@@ -123,8 +126,9 @@ async function run() {
     let img;
     try { img = await image(); } catch (e) { return state('goState', 'bad', 'imageErr', e.message); }
     if (img.sha !== cfg.image_sha256) return state('goState', 'bad', 'imageBad');
-    const nro = await download(s.nro);
-    const jobs = [[cfg.nro, nro, true], ['boot-linked.bin', new Blob([img.image]), true]];
+    let port;
+    try { port = await download(s.nro, img.image); } catch (e) { return state('goState', 'bad', 'getErr', e.message || e.name); }
+    const jobs = [...port, ['boot-linked.bin', new Blob([img.image]), true]];
     for (const [p, h] of s.files) jobs.push(['game/' + p, await h.getFile(), false]);
     const total = jobs.reduce((n, j) => n + j[1].size, 0), t0 = performance.now();
     let done = 0, copied = 0, last = 0;
@@ -180,5 +184,5 @@ if (!window.showDirectoryPicker) {
   for (const id of ['game', 'update', 'sd']) $(id).disabled = true;
 }
 const m = await release();
-if (m) { s.nro = m; $('already').hidden = true; }
+if (m) { s.nro = m; $('already').hidden = true; $('version').removeAttribute('data-i18n'); $('version').textContent = 'v' + m.version; }
 ready();
