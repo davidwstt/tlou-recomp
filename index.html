@@ -1,80 +1,81 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Last of Us Remastered para Nintendo Switch: instalador</title>
-  <meta name="description" content="Prepara o cartão SD do Switch com a sua própria cópia de The Last of Us Remastered (PS4), direto no navegador.">
+  <title>tlou-nx web installer</title>
+  <meta name="description" content="Prepares the Nintendo Switch SD card for The Last of Us Remastered from your own copy of the PS4 game, in your browser.">
   <link rel="icon" href="./icon.jpg">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <main>
   <header>
-    <img src="./icon.jpg" alt="" width="112" height="112">
-    <div>
-      <h1>The Last of Us Remastered <span data-t="on"></span></h1>
-      <p data-t="lead"></p>
-    </div>
-    <button id="lang" type="button" lang="en">English</button>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="pt">Português (BR)</button></div>
+    <img class="icon" src="./icon.jpg" alt="" width="150" height="150">
+    <p class="kicker">The Last of Us Remastered</p>
+    <h1><span>tlou-nx</span> <span data-i18n="h1"></span></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <div class="chips"><span>🚧 <b data-i18n="chip_dev"></b></span><span>🎮 PS4 → Switch</span><span>🎚️ <b data-i18n="chip_menu"></b></span><span>🔒 <b data-i18n="chip_local"></b></span></div>
+    <span class="version" data-i18n="version"></span>
+    <p data-i18n="by" style="margin:12px 0 0;font-size:.95rem;color:#c7b37a"></p>
   </header>
-
-  <p id="browser" class="warn" hidden data-t="browser"></p>
-
-  <section>
-    <h2 data-t="before"></h2>
-    <ul>
-      <li data-t="b1"></li>
-      <li data-t="b2"></li>
-      <li data-t="b3"></li>
-      <li data-t="b4"></li>
-    </ul>
+  <section id="already">
+    <h2 data-i18n="soon_h"></h2>
+    <p class="note" data-i18n="soon_p" style="margin:0;color:inherit"></p>
   </section>
-
-  <ol class="steps">
-    <li>
-      <h2 data-t="s1"></h2>
-      <p data-t="s1p"></p>
-      <button type="button" id="game" data-t="pick"></button>
-      <button type="button" id="update" class="plain" data-t="pickUpdate"></button>
-      <p class="state" id="gameState" role="status"></p>
-    </li>
-    <li id="nroStep" hidden>
-      <h2 data-t="s2"></h2>
-      <p data-t="s2p"></p>
-      <label class="file"><input type="file" id="nro" accept=".nro"><span data-t="pickNro"></span></label>
-      <p class="state" id="nroState" role="status"></p>
-    </li>
-    <li>
-      <h2 data-t="s3"></h2>
-      <p data-t="s3p"></p>
-      <button type="button" id="sd" data-t="pickSd"></button>
-      <p class="state" id="sdState" role="status"></p>
-    </li>
-    <li>
-      <h2 data-t="s4"></h2>
-      <p data-t="s4p"></p>
-      <button type="button" id="go" class="main" disabled data-t="go"></button>
-      <button type="button" id="stop" class="plain" hidden data-t="stop"></button>
-      <progress id="bar" max="1" value="0" hidden></progress>
-      <p class="state" id="goState" role="status"></p>
-    </li>
-  </ol>
-
-  <section>
-    <h2 data-t="after"></h2>
-    <ol>
-      <li data-t="a1"></li>
-      <li data-t="a2"></li>
-      <li data-t="a3"></li>
-    </ol>
+  <section id="browser" hidden>
+    <h2 data-i18n="browser_h"></h2>
+    <p class="note" data-i18n="browser_p" style="margin:0;color:inherit"></p>
   </section>
-
+  <section>
+    <h2><span class="n">1</span><span data-i18n="s1_h"></span></h2>
+    <button type="button" id="game" data-i18n="s1_game"></button>
+    <button type="button" id="update" data-i18n="s1_update"></button>
+    <p class="note" data-i18n="s1_note"></p>
+    <div class="detected" id="gameState" role="status" hidden></div>
+  </section>
+  <section id="nroStep">
+    <h2><span class="n">2</span><span data-i18n="s2_h"></span></h2>
+    <input id="nro" type="file" accept=".nro"><label class="button" for="nro" data-i18n="s2_btn"></label>
+    <p class="note" data-i18n="s2_note"></p>
+    <div class="detected" id="nroState" role="status" hidden></div>
+  </section>
+  <section>
+    <h2><span class="n">3</span><span data-i18n="s3_h"></span></h2>
+    <button type="button" id="sd" data-i18n="s3_sd"></button>
+    <p class="note" data-i18n="s3_note"></p>
+    <div class="detected" id="sdState" role="status" hidden></div>
+    <button id="go" class="primary" type="button" disabled data-i18n="s3_go"></button>
+    <button id="stop" type="button" hidden data-i18n="s3_stop"></button>
+    <p class="note" data-i18n="s3_before"></p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <div class="detected" id="goState" role="status" hidden></div>
+    <div id="log" role="log"></div>
+  </section>
+  <section>
+    <h2><span class="n">4</span><span data-i18n="s4_h"></span></h2>
+    <ol data-i18n="s4_ol"></ol>
+  </section>
+  <section id="open-menu">
+    <h2><span class="n">5</span><span data-i18n="menu_h"></span></h2>
+    <p data-i18n="menu_p"></p>
+    <p style="font-size:1.3rem;line-height:2.2"><code>+</code> + <code>−</code></p>
+  </section>
+  <section id="help">
+    <h2 data-i18n="help_h"></h2>
+    <p data-i18n="help_p"></p>
+    <ul data-i18n="help_ul"></ul>
+    <button id="copy-log" type="button" data-i18n="help_copy"></button>
+    <a class="button" href="https://github.com/davidwstt/tlou-recomp/issues/new?template=log-report.md" target="_blank" rel="noopener" data-i18n="help_issue"></a>
+  </section>
   <footer>
-    <p><a href="https://www.youtube.com/@Davidwstt">YouTube: @Davidwstt</a></p>
-    <p data-t="legal"></p>
+    <p data-i18n="foot1"></p>
+    <p data-i18n="foot2"></p>
   </footer>
 </main>
+<a class="hits" href="https://hits.sh/davidwstt.github.io/tlou-recomp/" target="_blank" rel="noopener" title="Visits / Visitas">
+  <img src="https://hits.sh/davidwstt.github.io/tlou-recomp.svg?label=visitas&amp;color=c25a17&amp;labelColor=111111&amp;style=for-the-badge" alt="Visits" height="28"></a>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

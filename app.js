@@ -10,17 +10,22 @@ const shown = {};
 
 const t = (k, ...a) => T[lang][k].replace(/\{(\d)\}/g, (_, i) => a[i]);
 const gb = (n) => (n < 1e9 ? (n / 1e6).toFixed(0) + ' MB' : (n / 1e9).toLocaleString(lang, { maximumFractionDigits: 1 }) + ' GB');
-function state(id, kind, key, ...a) { shown[id] = [kind, key, a]; paint(id); }
+function state(id, kind, key, ...a) {
+  shown[id] = [kind, key, a];
+  paint(id);
+  if (key !== 'copying' && key !== 'reading') log($(id).textContent);
+}
+function log(line) { $('log').textContent += `${new Date().toISOString().slice(11, 19)} ${line}\n`; $('log').scrollTop = 1e6; }
 function paint(id) {
   const [kind, key, a] = shown[id];
-  $(id).className = 'state ' + kind;
+  $(id).hidden = false;
+  $(id).className = 'detected ' + ({ ok: 'good', bad: 'bad' }[kind] || '');
   $(id).textContent = t(key, ...a.map((x) => (typeof x === 'function' ? x() : x)));
 }
 function language() {
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
-  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
-  $('lang').textContent = T[lang].other;
-  $('lang').lang = lang === 'pt' ? 'en' : 'pt-BR';
+  for (const e of document.querySelectorAll('[data-i18n]')) e.innerHTML = t(e.dataset.i18n);
+  for (const b of document.querySelectorAll('.lang button')) { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); }
   Object.keys(shown).forEach(paint);
 }
 const ready = () => { $('go').disabled = !(s.files && s.nro && s.sd) || !!s.busy; };
@@ -144,7 +149,12 @@ async function run() {
   }
 }
 
-$('lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; localStorage.setItem('lang', lang); language(); };
+for (const b of document.querySelectorAll('.lang button')) b.onclick = () => { lang = b.dataset.lang; localStorage.setItem('lang', lang); language(); };
+$('copy-log').onclick = async () => {
+  await navigator.clipboard.writeText('```\n' + navigator.userAgent + '\n' + $('log').textContent + '```');
+  $('copy-log').textContent = t('copied');
+  setTimeout(() => { $('copy-log').textContent = t('help_copy'); }, 2000);
+};
 $('game').onclick = () => pickGame('base');
 $('update').onclick = () => pickGame('update');
 $('sd').onclick = () => pick('sd', 'readwrite', async (dir) => { s.sd = dir; state('sdState', 'ok', 'sdOk', dir.name); });
@@ -159,5 +169,5 @@ if (!window.showDirectoryPicker) {
   for (const id of ['game', 'update', 'sd']) $(id).disabled = true;
 }
 const m = await release();
-if (m) s.nro = m; else $('nroStep').hidden = false;
+if (m) { s.nro = m; $('nroStep').hidden = $('already').hidden = true; }
 ready();
