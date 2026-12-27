@@ -56,14 +56,7 @@ const pickGame = (which) => pick(which, 'read', async (dir) => {
   await check();
 });
 
-async function takeNro(blob, name) {
-  const magic = new TextDecoder('latin1').decode(await blob.slice(16, 20).arrayBuffer());
-  s.nro = magic === 'NRO0' ? blob : null;
-  if (s.nro) state('nroState', 'ok', 'nroOk', name, () => gb(blob.size)); else state('nroState', 'bad', 'nroBad');
-  ready();
-}
-
-// a release with the program in it (release/manifest.json: {"size": n, "sha256": "...", "parts": ["..."]}); without one the player's own
+// a release with the program in it (release/manifest.json: {"size": n, "sha256": "...", "parts": ["..."]}); without one there is nothing to prepare yet
 async function release() {
   try {
     const r = await fetch('./release/manifest.json');
@@ -112,7 +105,7 @@ async function run() {
     let img;
     try { img = await image(); } catch (e) { return state('goState', 'bad', 'imageErr', e.message); }
     if (img.sha !== cfg.image_sha256) return state('goState', 'bad', 'imageBad');
-    const nro = s.nro.parts ? await download(s.nro) : s.nro;
+    const nro = await download(s.nro);
     const jobs = [[cfg.nro, nro, true], ['boot-linked.bin', new Blob([img.image]), true]];
     for (const [p, h] of s.files) jobs.push(['game/' + p, await h.getFile(), false]);
     const total = jobs.reduce((n, j) => n + j[1].size, 0), t0 = performance.now();
@@ -158,7 +151,6 @@ $('copy-log').onclick = async () => {
 $('game').onclick = () => pickGame('base');
 $('update').onclick = () => pickGame('update');
 $('sd').onclick = () => pick('sd', 'readwrite', async (dir) => { s.sd = dir; state('sdState', 'ok', 'sdOk', dir.name); });
-$('nro').onchange = (e) => e.target.files[0] && takeNro(e.target.files[0], e.target.files[0].name);
 $('go').onclick = run;
 $('stop').onclick = () => s.busy?.abort();
 addEventListener('beforeunload', (e) => { if (s.busy) e.preventDefault(); });
@@ -169,5 +161,5 @@ if (!window.showDirectoryPicker) {
   for (const id of ['game', 'update', 'sd']) $(id).disabled = true;
 }
 const m = await release();
-if (m) { s.nro = m; $('nroStep').hidden = $('already').hidden = true; }
+if (m) { s.nro = m; $('already').hidden = true; }
 ready();
