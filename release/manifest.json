@@ -1,11 +1,11 @@
 {
- "version": "0.1.1-alpha",
+ "version": "0.1.2-alpha",
  "files": [
   {
    "path": "tlou_switch.nro",
-   "size": 96960246,
-   "sha256": "314c148f274aa89290f2ae2b6490cafdbdbf485b3aa4f066d25359015f0c51d5",
-   "iv": "87296b15a2fecc35ab3727c6",
+   "size": 96980726,
+   "sha256": "aacf92c11c2cd8c9d4e6149d67a4759a9bd2b25ba05ca45e6953c3498880fb5c",
+   "iv": "70d1cdb1ca7d449a36161f58",
    "parts": [
     "f0.0.bin",
     "f0.1.bin",
@@ -14,27 +14,27 @@
   },
   {
    "path": "dksh_pack.bin",
-   "size": 8065303,
-   "sha256": "a791cac0d0134aac3114d9d594e47d39261c19ac8f2c46123968efa0c97f6986",
-   "iv": "041f475ccbc7da242e8401d5",
+   "size": 8266007,
+   "sha256": "95a16106071618e3a43c67ded55befb48b5cceca47fb86e064dedb5c7433cd8f",
+   "iv": "4764221652e0dc0354625b0f",
    "parts": [
     "f1.0.bin"
    ]
   },
   {
    "path": "dksh_pack.idx",
-   "size": 64264,
-   "sha256": "bfa0d3c3a93f16290a7307d901d5d68af49edc2fe8bb13663bf92d61b48b76ea",
-   "iv": "8ae066bf9186c6fe3b102bdc",
+   "size": 64632,
+   "sha256": "f69b11c93f554e4c097519e0e824d235079907f246f8d6e798c6594f276a8cb7",
+   "iv": "159c46935e221da8648057cc",
    "parts": [
     "f2.0.bin"
    ]
   },
   {
    "path": "tcache_r2.bin",
-   "size": 19559554,
-   "sha256": "d336e005d10b12b95fa4553910c50207b9d4cb62dc2438eee1a31b9ebc14e120",
-   "iv": "b06b76e57e80c7cf0b992fbb",
+   "size": 20767370,
+   "sha256": "932cebfc96db7d2e66d5e86756b39b4b73a9395ae365a4679c3d3be076190845",
+   "iv": "c6b45916a32292d5ffeb2f7e",
    "parts": [
     "f3.0.bin"
    ]
@@ -43,7 +43,7 @@
    "path": "efeitos_corte.txt",
    "size": 2420,
    "sha256": "036ede4390a1bfea75981dc54f8afa857294e7f9d13af12d44d3041c190cb949",
-   "iv": "0da813076e184032f433415a",
+   "iv": "59bd3270cbb9f7a679b69ce9",
    "parts": [
     "f4.0.bin"
    ]
@@ -52,7 +52,7 @@
    "path": "dk_ldg",
    "size": 3,
    "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
-   "iv": "34c8693127e116317087f9e7",
+   "iv": "77bb84479d53a4081baea4b4",
    "parts": [
     "f5.0.bin"
    ]
@@ -61,7 +61,7 @@
    "path": "dk_solta_prof",
    "size": 2,
    "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
-   "iv": "07a740e60f4ae460fb96a8a1",
+   "iv": "6501453b893c6493b4c087c3",
    "parts": [
     "f6.0.bin"
    ]
