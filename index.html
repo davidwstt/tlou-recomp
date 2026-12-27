@@ -30,10 +30,15 @@
   </section>
   <section>
     <h2><span class="n">1</span><span data-i18n="s1_h"></span></h2>
-    <button type="button" id="game" data-i18n="s1_game"></button>
-    <button type="button" id="update" data-i18n="s1_update"></button>
+    <input id="pkg" type="file" accept=".pkg" multiple><label class="button" for="pkg" data-i18n="s1_pkg"></label>
     <p class="note" data-i18n="s1_note"></p>
     <div class="detected" id="gameState" role="status" hidden></div>
+    <details class="advanced">
+      <summary data-i18n="adv_sum"></summary>
+      <p class="note" data-i18n="adv_note"></p>
+      <button type="button" id="game" data-i18n="s1_game"></button>
+      <button type="button" id="update" data-i18n="s1_update"></button>
+    </details>
   </section>
   <section>
     <h2><span class="n">2</span><span data-i18n="s3_h"></span></h2>

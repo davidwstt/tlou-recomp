@@ -1,6 +1,7 @@
 import { T } from './i18n.js';
 import { list, rootOf, merge, missing, sizeAt, write } from './lib/files.js';
 import { INPUTS } from './lib/image.js';
+import { openPkg } from './lib/pkg.js';
 
 const $ = (id) => document.getElementById(id);
 const cfg = await (await fetch('./game.json')).json();
@@ -55,6 +56,23 @@ const pickGame = (which) => pick(which, 'read', async (dir) => {
   if (rootOf(s[which]) === null) { s[which] = null; s.files = null; return state('gameState', 'bad', 'noGame'); }
   await check();
 });
+
+// the game and its update as .pkg files, in any order: the page tells them apart (CATEGORY gd = game, gp = update)
+async function takePkgs(list) {
+  s.base = s.update = s.files = null;
+  state('gameState', '', 'reading');
+  for (const f of list) {
+    let p;
+    try { p = await openPkg(f); } catch (e) {
+      const key = { notpkg: 'pkgNot', locked: 'pkgLocked', short: 'pkgShort' }[e.message];
+      return key ? state('gameState', 'bad', key, f.name) : state('gameState', 'bad', 'pkgErr', f.name, e.message);
+    }
+    log(`${f.name}: ${p.info.TITLE_ID} ${p.info.APP_VER} ${p.info.CATEGORY} ${p.files.size}`);
+    if (p.info.TITLE_ID !== cfg.title_id) return state('gameState', 'bad', 'pkgOther', f.name, p.info.TITLE_ID || '?');
+    s[p.info.CATEGORY === 'gp' ? 'update' : 'base'] = p.files;
+  }
+  await check();
+}
 
 // a release with the program in it (release/manifest.json: {"size": n, "sha256": "...", "parts": ["..."]}); without one there is nothing to prepare yet
 async function release() {
@@ -148,6 +166,7 @@ $('copy-log').onclick = async () => {
   $('copy-log').textContent = t('copied');
   setTimeout(() => { $('copy-log').textContent = t('help_copy'); }, 2000);
 };
+$('pkg').onchange = async (e) => { const l = [...e.target.files]; e.target.value = ''; if (l.length && !s.busy) { await takePkgs(l); ready(); } };
 $('game').onclick = () => pickGame('base');
 $('update').onclick = () => pickGame('update');
 $('sd').onclick = () => pick('sd', 'readwrite', async (dir) => { s.sd = dir; state('sdState', 'ok', 'sdOk', dir.name); });

@@ -35,10 +35,10 @@
 
 *For when the program is released.*
 
-**What you need:** a Switch with Atmosphère and Sphaira, an SD card in **exFAT** with about 60 GB free, and the game extracted to a folder.
+**What you need:** a Switch with Atmosphère and Sphaira, an SD card in **exFAT** with about 60 GB free, and the game and update 1.09 as `.pkg` files.
 
 1. Open the **[installer](https://davidwstt.github.io/tlou-recomp/)** in Chrome or Edge on a PC.
-2. **Choose your game:** the folder with `eboot.bin`. If update 1.09 is in another folder, choose both.
+2. **Choose your game:** select the game and the update `.pkg` together. The page opens them by itself. (Already extracted to a folder? Use *Advanced*.)
 3. **Choose the SD card** and click **Prepare the card**. The files go straight to the card, with no zip. If it stops halfway, start again: what is already copied is kept.
 4. In Sphaira, install a forwarder of `switch/tlou/tlou_switch.nro`: **39‑bit** address space, 4 cores. Always start the game from it.
 
@@ -49,7 +49,7 @@ In the game, **+ and − together** open the options menu.
 <details>
 <summary><b>“Missing files”</b></summary>
 
-Choose the update folder too, or extract the game again.
+Choose the game and the update together, both `.pkg` files.
 </details>
 
 <details>
@@ -102,10 +102,10 @@ Licensed under **GPL‑3.0** — see [LICENSE](LICENSE).
 
 *Para quando o programa for lançado.*
 
-**O que precisa:** um Switch com Atmosphère e Sphaira, um cartão SD em **exFAT** com uns 60 GB livres e o jogo extraído para uma pasta.
+**O que precisa:** um Switch com Atmosphère e Sphaira, um cartão SD em **exFAT** com uns 60 GB livres e o jogo e a atualização 1.09 em `.pkg`.
 
 1. Abra o **[instalador](https://davidwstt.github.io/tlou-recomp/)** no Chrome ou no Edge, num PC.
-2. **Escolha o jogo:** a pasta que tem o `eboot.bin`. Se a atualização 1.09 está em outra pasta, escolha as duas.
+2. **Escolha o jogo:** selecione juntos o `.pkg` do jogo e o da atualização. A página abre os dois sozinha. (Já extraiu para uma pasta? Use o *Avançado*.)
 3. **Escolha o cartão SD** e clique em **Preparar o cartão**. Os arquivos vão direto para o cartão, sem zip. Se parar no meio, comece de novo: o que já foi copiado é aproveitado.
 4. No Sphaira, instale um forwarder de `switch/tlou/tlou_switch.nro`: endereço de **39‑bit** e 4 núcleos. Abra o jogo sempre por ele.
 
